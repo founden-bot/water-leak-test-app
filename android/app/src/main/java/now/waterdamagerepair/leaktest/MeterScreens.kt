@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,7 +78,9 @@ fun MeterPage(model: AppModel) {
 @Composable
 private fun SetupView(model: AppModel) {
     var step by rememberSaveable { mutableIntStateOf(1) }
-    Screen {
+    var seen by rememberSaveable { mutableIntStateOf(0) }
+    // Each step is a page of its own, so it opens at its top and not where the last one was scrolled to.
+    key(step) { Screen {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp)) {
             for (i in 1..3) Box(
                 Modifier.weight(1f).height(5.dp)
@@ -98,7 +101,6 @@ private fun SetupView(model: AppModel) {
                 Main(stringResource(R.string.m1_button)) { step = 2 }
             }
             2 -> {
-                var seen by rememberSaveable { mutableIntStateOf(0) }
                 Title(stringResource(R.string.m2_title))
                 Panel {
                     MeterFace(turning = seen != 2)
@@ -116,7 +118,7 @@ private fun SetupView(model: AppModel) {
             }
             else -> FirstReading(model) { step = 2 }
         }
-    }
+    } }
 }
 
 @Composable
