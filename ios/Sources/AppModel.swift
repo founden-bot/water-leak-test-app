@@ -27,6 +27,8 @@ final class AppModel: NSObject, ObservableObject, UNUserNotificationCenterDelega
     var test: MeterTest? { kept.test }
     var toiletEnds: Date? { kept.toiletEnds }
     var entries: [Entry] { kept.entries }
+    /// The leak the last test with the main valve open found, in gallons a day.
+    var openLeak: Double? { kept.entries.first { $0.kind == .meter && !$0.mainShut }.flatMap { $0.leaks ? $0.perDay : nil } }
     var price: Double { get { kept.price } set { kept.price = newValue } }
 
     override init() {

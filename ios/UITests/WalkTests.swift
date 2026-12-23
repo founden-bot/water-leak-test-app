@@ -108,7 +108,7 @@ final class WalkTests: XCTestCase {
         keep("en-02-clock")
         type("Second reading", "731.25")
         tap("See the result")
-        text("The pipe outside holds")
+        text("The meter stood still")
         keep("23-inside")
         app.tabBars.buttons["Results"].tap()
         text("Leak: 14.4 gallons a day")

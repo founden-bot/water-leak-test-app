@@ -50,6 +50,8 @@ struct MeterResult {
     var leaks: Bool { gallons > 0 }
     var perDay: Double { gallons / minutes * 1440 }
     var smallestPerDay: Double { step / minutes * 1440 }
+    /// With the main valve shut and the meter still: whether a leak of this many gallons a day, measured with the valve open, would have shown.
+    func rulesOut(_ openLeak: Double?) -> Bool { !leaks && openLeak.map { smallestPerDay <= $0 } == true }
 
     init?(_ test: MeterTest, _ second: Reading, at: Date) {
         guard let first = Reading(test.first) else { return nil }

@@ -34,6 +34,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     var price by mutableStateOf(kept.getFloat("price", 0f).toDouble().takeIf { it > 0 } ?: Water.PRICE)
         private set
     val entries = mutableStateListOf<Entry>()
+
+    /** The leak the last test with the main valve open found, in gallons a day. */
+    val openLeak: Double? get() = entries.firstOrNull { it.kind == Entry.Kind.METER && !it.mainShut }?.takeIf { it.leaks }?.perDay
     /** The drops tapped and the spots listened to: working notes, gone when the app is closed. */
     val taps = mutableStateListOf<Long>()
     val spots = mutableStateListOf<Float>()

@@ -180,9 +180,9 @@ private struct ResultView: View {
     let result: MeterResult
 
     var body: some View {
-        let shut = result.test.mainShut, time = span(result.minutes)
+        let shut = result.test.mainShut, time = span(result.minutes), inside = shut && result.rulesOut(model.openLeak)
         Screen {
-            Title(L(shut ? (result.leaks ? "r_out" : "r_in") : (result.leaks ? "r_leak" : "r_none")))
+            Title(L(shut ? (result.leaks ? "r_out" : inside ? "r_in" : "r_open") : (result.leaks ? "r_leak" : "r_none")))
             if result.leaks {
                 Words(L(shut ? "r_out_body" : "r_leak_body", Say.amount(result.gallons), time))
                 Cost(perDay: result.perDay)
@@ -196,8 +196,9 @@ private struct ResultView: View {
                 }
             } else {
                 Panel {
-                    Words(L(shut ? "r_in_body" : "r_none_body", time), strong: true)
-                    Words(L("r_none_limit", Say.amount(result.step), Say.amount(result.smallestPerDay)))
+                    Words(L(inside ? "r_in_body" : "r_none_body", time), strong: true)
+                    if shut && !inside { Words(L("r_open_body"), strong: true) }
+                    if !inside { Words(L("r_none_limit", Say.amount(result.step), Say.amount(result.smallestPerDay))) }
                 }
                 Main(L("r_find")) { model.open(.place) }
             }

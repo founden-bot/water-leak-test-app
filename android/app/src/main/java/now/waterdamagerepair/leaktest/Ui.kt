@@ -34,6 +34,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -80,7 +81,11 @@ private val Dark = darkColorScheme(
 )
 
 @Composable
-fun AppTheme(content: @Composable () -> Unit) = MaterialTheme(if (isSystemInDarkTheme()) Dark else Light, content = content)
+fun AppTheme(content: @Composable () -> Unit) = MaterialTheme(
+    if (isSystemInDarkTheme()) Dark else Light,
+    typography = Typography().run { copy(bodyLarge = bodyLarge.copy(letterSpacing = 0.sp), labelLarge = labelLarge.copy(letterSpacing = 0.sp)) },
+    content = content,
+)
 
 /** One scrolling column of a screen, never wider than a page is comfortable to read. */
 @Composable
@@ -157,7 +162,9 @@ fun Main(text: String, enabled: Boolean = true, onTap: () -> Unit) =
 
 @Composable
 fun Second(text: String, onTap: () -> Unit) =
-    OutlinedButton(onTap, Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp)) { Text(text, fontSize = 16.sp, textAlign = TextAlign.Center) }
+    OutlinedButton(onTap, Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(16.dp)) {
+        Text(text, fontSize = 16.sp, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface)
+    }
 
 @Composable
 fun Quiet(text: String, modifier: Modifier = Modifier, onTap: () -> Unit) =

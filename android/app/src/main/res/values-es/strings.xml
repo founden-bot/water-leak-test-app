@@ -89,8 +89,10 @@
     <string name="r_none_limit">Lo leíste en pasos de %1$s galones, así que una fuga de menos de unos %2$s galones al día no se vería. Haz una prueba más larga o lee un dígito más si el medidor lo tiene.</string>
     <string name="r_out">La fuga está entre el medidor y la casa</string>
     <string name="r_out_body">La llave principal estaba cerrada y el medidor aún contó %1$s galones en %2$s. Esa tubería suele tocarle al dueño de la casa, y algunas ciudades reparan una parte.</string>
-    <string name="r_in">La tubería de afuera no pierde</string>
-    <string name="r_in_body">Con la llave principal cerrada el medidor no se movió en %1$s. Una fuga que mediste con la llave abierta está dentro de la casa: primero los inodoros, luego las llaves.</string>
+    <string name="r_in">La fuga está dentro de la casa</string>
+    <string name="r_in_body">Con la llave principal cerrada el medidor no se movió en %1$s. La fuga que mediste antes se habría visto en ese tiempo, así que está después de la llave: revisa primero los inodoros, luego las llaves.</string>
+    <string name="r_open">El medidor no se movió</string>
+    <string name="r_open_body">Eso todavía no dice de qué lado está una fuga. Mídela primero con la llave principal abierta y luego deja la llave cerrada el tiempo suficiente para que se vea una fuga de ese tamaño.</string>
     <string name="r_price">Calculado a $%1$s por 1,000 galones, agua y drenaje.</string>
     <string name="r_price_change">Usar mi propio precio</string>
     <string name="r_price_title">Precio por 1,000 galones</string>

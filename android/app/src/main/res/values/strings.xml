@@ -89,8 +89,10 @@
     <string name="r_none_limit">You read it in steps of %1$s gallons, so a leak slower than about %2$s gallons a day would not show. Test for longer, or read one more digit if the meter has it.</string>
     <string name="r_out">The leak is between the meter and the house</string>
     <string name="r_out_body">The main valve was shut and the meter still counted %1$s gallons in %2$s. That pipe is usually the homeowner\'s to repair, and some cities repair a part of it.</string>
-    <string name="r_in">The pipe outside holds</string>
-    <string name="r_in_body">With the main valve shut the meter did not move in %1$s. A leak you measured with the valve open is inside the house: toilets first, then faucets.</string>
+    <string name="r_in">The leak is inside the house</string>
+    <string name="r_in_body">With the main valve shut the meter did not move in %1$s. The leak you measured before would have shown in that time, so it is behind the valve: check the toilets first, then the faucets.</string>
+    <string name="r_open">The meter stood still</string>
+    <string name="r_open_body">That does not say yet which side a leak is on. Measure it with the main valve open first, then keep the valve shut long enough for a leak of that size to show.</string>
     <string name="r_price">Counted at $%1$s per 1,000 gallons, water and sewer.</string>
     <string name="r_price_change">Use my own price</string>
     <string name="r_price_title">Price per 1,000 gallons</string>

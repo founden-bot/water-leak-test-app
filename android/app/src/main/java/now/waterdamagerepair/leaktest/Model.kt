@@ -42,6 +42,9 @@ class MeterResult(val test: MeterTest, second: Reading, readAt: Long) {
     val step: Double = BigDecimal.ONE.movePointLeft(decimals).toDouble() * test.unit.gallons
     val smallestPerDay: Double = step / minutes * 1440
 
+    /** With the main valve shut and the meter still: whether a leak of this many gallons a day, measured with the valve open, would have shown. */
+    fun rulesOut(openLeak: Double?) = !leaks && openLeak != null && smallestPerDay <= openLeak
+
     companion object {
         fun lower(test: MeterTest, second: Reading) = second.number < requireNotNull(Reading.of(test.first)).number
     }

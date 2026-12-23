@@ -39,6 +39,15 @@ class ModelTest {
         assertEquals(12.0, r.smallestPerDay, 1e-9)
     }
 
+    @Test fun saysInsideOnlyWhenTheLeakWouldHaveShown() {
+        val still = result("48210.4", "48210.4")
+        assertTrue(still.rulesOut(14.4))
+        assertFalse(still.rulesOut(1.0))
+        assertFalse(still.rulesOut(null))
+        assertFalse(result("48210.4", "48210.4", after = 60_000).rulesOut(14.4))
+        assertFalse(result("48210.4", "48211.6").rulesOut(14.4))
+    }
+
     @Test fun seesALowerReading() {
         assertTrue(MeterResult.lower(test("48210.5"), Reading.of("48210.4")!!))
         assertFalse(MeterResult.lower(test("48210.5"), Reading.of("48210.5")!!))

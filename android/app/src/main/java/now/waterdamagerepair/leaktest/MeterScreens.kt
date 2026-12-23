@@ -215,8 +215,9 @@ private fun RunningView(model: AppModel, test: MeterTest) {
     var typed by rememberSaveable { mutableStateOf("") }
     var wrong by rememberSaveable { mutableStateOf(0) }
     var stopping by remember { mutableStateOf(false) }
-    var allowed by remember { mutableStateOf(Clock.allowed(context)) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
+    // Read with every tick of the clock: the question can be answered on the page before this one, or in the phone's settings.
+    val allowed = Clock.allowed(context)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     fun read() {
         focus.clearFocus()
@@ -232,7 +233,7 @@ private fun RunningView(model: AppModel, test: MeterTest) {
         Title(stringResource(if (left > 0) R.string.run_title else R.string.run_due))
         if (left > 0) Panel {
             Ring(left, test.minutes * 60_000L)
-            if (allowed || Build.VERSION.SDK_INT < 33) Words(stringResource(R.string.run_reminded), Modifier.fillMaxWidth(), align = TextAlign.Center)
+            if (allowed) Words(stringResource(R.string.run_reminded), Modifier.fillMaxWidth(), align = TextAlign.Center)
             else Quiet(stringResource(R.string.run_remind), Modifier.fillMaxWidth()) { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }
         }
         Panel {
@@ -262,11 +263,12 @@ private fun ResultView(model: AppModel, result: MeterResult) {
     val context = LocalContext.current
     val time = context.span(result.minutes)
     val shut = result.test.mainShut
+    val inside = shut && result.rulesOut(model.openLeak)
     Screen {
         Title(
             stringResource(
                 when {
-                    shut -> if (result.leaks) R.string.r_out else R.string.r_in
+                    shut -> if (result.leaks) R.string.r_out else if (inside) R.string.r_in else R.string.r_open
                     result.leaks -> R.string.r_leak
                     else -> R.string.r_none
                 },
@@ -285,8 +287,9 @@ private fun ResultView(model: AppModel, result: MeterResult) {
             }
         } else {
             Panel {
-                Words(stringResource(if (shut) R.string.r_in_body else R.string.r_none_body, time), strong = true)
-                Words(stringResource(R.string.r_none_limit, Say.amount(result.step), Say.amount(result.smallestPerDay)))
+                Words(stringResource(if (inside) R.string.r_in_body else R.string.r_none_body, time), strong = true)
+                if (shut && !inside) Words(stringResource(R.string.r_open_body), strong = true)
+                if (!inside) Words(stringResource(R.string.r_none_limit, Say.amount(result.step), Say.amount(result.smallestPerDay)))
             }
             Main(stringResource(R.string.r_find)) { model.open(Page.WHERE) }
         }
