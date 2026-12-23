@@ -1,0 +1,3 @@
+/* Written by words/words.py. */
+"CFBundleDisplayName" = "Detector de fugas";
+"NSMicrophoneUsageDescription" = "Para comparar qué tan fuerte suena una fuga de un punto a otro. El sonido se mide en este teléfono y nunca se graba.";

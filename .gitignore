@@ -5,3 +5,7 @@ android/shots/
 android/.gradle/
 android/app/build/
 android/build/
+ios/build/
+ios/*.xcodeproj/
+ios/Generated/
+ios/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png

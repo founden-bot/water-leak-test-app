@@ -24,4 +24,5 @@ It is not a measuring instrument and it can miss a leak.
 ## The code
 
 `words/words.py` holds every word of the app in both languages and writes the files the apps read. `android/` is the Android app (Kotlin, Jetpack
-Compose), built, tested and walked through on an emulator by `.github/workflows/android.yml`; each build's bundle and pictures are in its release.
+Compose) and `ios/` the iPhone app (SwiftUI). Each push builds both on GitHub's machines and walks through them on an emulator and a simulator
+(`.github/workflows/`); the builds and their pictures are in the releases.

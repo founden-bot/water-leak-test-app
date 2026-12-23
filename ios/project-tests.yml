@@ -1,0 +1,18 @@
+# The app plus a robot that taps through it and takes the App Store pictures: `xcodegen generate --spec project-tests.yml`.
+include: [project.yml]
+name: LeakDetectorCheck
+targets:
+  LeakDetectorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: LeakDetector }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: now.waterdamagerepair.leaktest.uitests
+        CODE_SIGN_STYLE: Automatic
+schemes:
+  LeakDetectorCheck:
+    build: { targets: { LeakDetector: all } }
+    test: { targets: [LeakDetectorUITests] }

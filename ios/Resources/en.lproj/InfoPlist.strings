@@ -1,0 +1,3 @@
+/* Written by words/words.py. */
+"CFBundleDisplayName" = "Leak Detector";
+"NSMicrophoneUsageDescription" = "To compare how loud a leak sounds from spot to spot. The sound is measured on this phone and never recorded.";

@@ -1,0 +1,85 @@
+name: ios
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "words/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+    inputs:
+      image: { description: "The kind of Mac", default: macos-26 }
+permissions:
+  contents: write
+defaults:
+  run: { working-directory: ios }
+jobs:
+  build:
+    runs-on: ${{ inputs.image || 'macos-26' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/select-xcode.sh
+      - run: ./scripts/get-xcodegen.sh
+      - name: Project
+        run: |
+          python3 ../words/words.py && git diff --exit-code -- Resources
+          swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${GITHUB_RUN_NUMBER}\"/" project.yml
+          xcodegen generate
+      - name: Archive (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project LeakDetector.xcodeproj -scheme LeakDetector -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/LeakDetector.xcarchive archive CODE_SIGNING_ALLOWED=NO > build.log 2>&1 \
+            || { grep -E "error:" build.log | sort -u | head -60; tail -5 build.log; exit 1; }
+          grep -E "warning:" build.log | sort -u | head -20 || true
+          mkdir -p build/Payload
+          cp -R build/LeakDetector.xcarchive/Products/Applications/LeakDetector.app build/Payload/
+          (cd build && zip -qry LeakDetector.ipa Payload)
+          ls -la build/LeakDetector.ipa build/Payload/LeakDetector.app
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "ios-${GITHUB_RUN_NUMBER}" build/LeakDetector.ipa Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png \
+            --title "iPhone build ${GITHUB_RUN_NUMBER}" --notes "Unsigned iPhone build ${GITHUB_RUN_NUMBER}."
+  walk:
+    runs-on: ${{ inputs.image || 'macos-26' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/select-xcode.sh
+      - run: ./scripts/get-xcodegen.sh
+      - name: Project
+        run: |
+          swift scripts/make-icon.swift Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          xcodegen generate --spec project-tests.yml
+      - name: Walk through the app
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          c=[x for rt,xs in d.items() if "iOS" in rt for x in xs if "Pro Max" in x["name"]]
+          c.sort(key=lambda x:x["name"]); print(c[-1]["udid"])')
+          # A test runner started on a simulator that is still booting fails before the first test.
+          xcrun simctl bootstatus "$DEVICE" -b | tail -1
+          xcrun simctl status_bar "$DEVICE" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          set -o pipefail
+          xcodebuild test -project LeakDetectorCheck.xcodeproj -scheme LeakDetectorCheck -destination "id=$DEVICE" \
+            -resultBundlePath build/walk.xcresult CODE_SIGNING_ALLOWED=NO 2>&1 | tee test.log | grep -E "Test Case|error:|encountered an error|\*\* TEST" || true
+          grep -q "TEST SUCCEEDED" test.log
+      - name: Keep the pictures
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p build/walk build/raw
+          xcrun xcresulttool export attachments --path build/walk.xcresult --output-path build/walk
+          python3 - <<'P'
+          import json, os, re, shutil
+          for t in json.load(open("build/walk/manifest.json")):
+              for a in t["attachments"]:
+                  n = (a.get("suggestedHumanReadableName") or a["exportedFileName"]).split("_")[0]
+                  if a["exportedFileName"].endswith(".png"):
+                      shutil.move("build/walk/" + a["exportedFileName"], ("build/raw/" if re.match(r"(en|es)-\d\d-", n) else "build/walk/walk-") + n + ".png")
+          P
+          swift scripts/frame-screenshots.swift build/raw build/store
+          for f in build/store/*.png; do mv "$f" "build/store/store-$(basename "$f")"; done
+          gh release create "walk-${GITHUB_RUN_NUMBER}" build/walk/walk-*.png build/raw/*.png build/store/*.png --prerelease --title "iPhone walk ${GITHUB_RUN_NUMBER}" \
+            --notes "The robot's pictures of the app's screens, and the App Store pictures drawn from them."

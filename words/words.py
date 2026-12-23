@@ -264,6 +264,9 @@ def main():
             with open(path, "w") as f:
                 f.write("/* Written by words/words.py. */\n")
                 f.writelines(f'"{k}" = "{iphone(v[n])}";\n' for k, v in W.items())
+            with open(os.path.join(os.path.dirname(path), "InfoPlist.strings"), "w") as f:
+                f.write("/* Written by words/words.py. */\n")
+                f.write(f'"CFBundleDisplayName" = "{iphone(W["app_name"][n])}";\n"NSMicrophoneUsageDescription" = "{iphone(W["mic_why"][n])}";\n')
     print(len(W), "words written")
 
 
