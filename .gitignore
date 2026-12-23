@@ -1,0 +1,7 @@
+__pycache__/
+.DS_Store
+android/out/
+android/shots/
+android/.gradle/
+android/app/build/
+android/build/

@@ -1,0 +1,71 @@
+name: android
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "words/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run: { shell: bash, working-directory: android }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: "9.9.4" }
+      - name: The words in the app are the words of words.py
+        run: python3 ../words/words.py && git diff --exit-code -- app/src/main/res
+      - name: Tests, and the release build the emulator walks
+        run: |
+          set -o pipefail
+          mkdir -p out
+          gradle --no-daemon testDebugUnitTest assembleRelease -Pwalk 2>&1 | tee out/build.log
+          cp app/build/outputs/apk/release/app-release.apk out/leak-detector-walk.apk
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME"/build-tools | sort -V | tail -1)/aapt2 dump badging out/leak-detector-walk.apk | grep -E "package|sdkVersion|targetSdk|uses-permission|label=" | sort -u
+      - name: The bundle for Google Play
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_PASSWORD: ${{ secrets.UPLOAD_PASSWORD }}
+        run: |
+          set -o pipefail
+          if [ -n "$UPLOAD_KEYSTORE_B64" ]; then
+            echo "$UPLOAD_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12"
+          fi
+          gradle --no-daemon lintVitalRelease bundleRelease 2>&1 | tee -a out/build.log
+          rm -f "$RUNNER_TEMP/upload.p12"
+          cp app/build/outputs/bundle/release/app-release.aab "out/leak-detector-${BUILD_NUMBER}.aab"
+          cp app/build/outputs/mapping/release/mapping.txt out/mapping.txt
+          jarsigner -verify "out/leak-detector-${BUILD_NUMBER}.aab" | tail -3
+          ls -la out
+      - name: Let the emulator use the machine's own virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Walk through the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          working-directory: android
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/walk.sh
+      - name: Release
+        if: always()
+        run: |
+          shopt -s nullglob
+          gh release create "android-${GITHUB_RUN_NUMBER}" out/* shots/*.png --title "Android build ${GITHUB_RUN_NUMBER}" \
+            --notes "The bundle for Google Play, the build that was walked on an emulator, and pictures of its screens."
