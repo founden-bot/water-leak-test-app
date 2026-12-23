@@ -166,10 +166,11 @@ struct ListenPage: View {
                 Main(L("l_start")) { ears.start() }
             }
             if model.spots.isEmpty { Small(L("l_how")) } else {
-                let most = model.spots.max() ?? 0
+                // A spot is called the loudest only when it stands out from the next one, not when all are as quiet.
+                let top = ([0, 0] + model.spots).sorted().suffix(2), most = top.last ?? 0, next = top.first ?? 0
                 Panel(gap: 14) {
                     ForEach(Array(model.spots.enumerated()), id: \.offset) { i, spot in
-                        let loudest = model.spots.count > 1 && spot == most
+                        let loudest = model.spots.count > 1 && spot == most && most - next >= 5
                         VStack(spacing: 6) {
                             HStack { Words(L("l_spot", "\(i + 1)"), strong: true); Spacer(); Words(loudest ? L("l_loudest") : "\(Int(spot.rounded()))") }
                             Bar(level: spot, color: loudest ? Brand.blue : Color(.systemGray2), height: 10)

@@ -241,10 +241,11 @@ fun ListenPage(model: AppModel) {
         }
         if (spots.isEmpty()) Small(stringResource(R.string.l_how))
         else {
-            val most = spots.max()
+            // A spot is called the loudest only when it stands out from the next one, not when all are as quiet.
+            val (next, most) = (listOf(0f, 0f) + spots).sorted().takeLast(2)
             Panel(gap = 14) {
                 spots.forEachIndexed { i, spot ->
-                    val loudest = spots.size > 1 && spot == most
+                    val loudest = spots.size > 1 && spot == most && most - next >= 5
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                             Words(stringResource(R.string.l_spot, "${i + 1}"), strong = true)

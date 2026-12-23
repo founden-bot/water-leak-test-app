@@ -211,6 +211,11 @@ def leak_found():
     tap("See the result")
     find("The meter stood still")
     shot("inside")
+    tap("Check")
+    scroll_to("Listen for the leak")
+    tap("Listen for the leak")
+    find("Loudest")
+    shot("spots")
 
 
 def other_tests():
@@ -322,6 +327,10 @@ def spanish():
     tap("Ver el resultado")
     find("Hay una fuga de agua")
     shot("es-leak")
+    tap("Revisar")
+    scroll_to("Escuchar la fuga")
+    tap("Escuchar la fuga")
+    shot("es-spots")
     adb("shell", "cmd", "locale", "set-app-locales", APP, "--locales", "en-US")
     time.sleep(2)
 

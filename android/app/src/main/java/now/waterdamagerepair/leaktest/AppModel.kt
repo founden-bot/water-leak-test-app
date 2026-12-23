@@ -130,6 +130,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         keep(Entry(now - day, Entry.Kind.TOILET, true))
         mainShut = false
         result = null
+        spots.clear()
+        spots += listOf(31f, 46f, 78f, 52f)
         startMeter(MeterUnit.GALLONS, Reading.of("48210.4")!!, 120, now - 120 * 60_000L)
     }
 
