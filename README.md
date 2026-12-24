@@ -3,6 +3,10 @@
 A free phone app that finds out whether a home has a hidden water leak, and how big it is, with the home's own water meter. Made by
 [WaterDamageRepair.Now](https://waterdamagerepair.now).
 
+**Get it:** [Water Leak Detector: Home Test on Google Play](https://play.google.com/store/apps/details?id=now.waterdamagerepair.leaktest),
+for Android 8 or later in the United States. The iPhone version is in Apple's review. Without the app, the same
+[water meter test](https://waterdamagerepair.now/tools/water-leak-test) works in a browser.
+
 - **Water meter test.** Two readings with the water off, 30 minutes to 2 hours apart: gallons a day, gallons a month and what they cost.
 - **Yard or house.** The same test with the main valve shut tells which side the leak is on.
 - **Toilet test.** Food coloring in the tank and a 10-minute clock.
